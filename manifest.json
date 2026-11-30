@@ -1,0 +1,14 @@
+
+{
+  "name": "Hisab DZ",
+  "short_name": "Hisab DZ",
+  "description": "Business expenses, profits and debts manager",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1769AA",
+  "lang": "ar",
+  "dir": "rtl"
+}
