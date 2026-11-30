@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1769AA"><title>Hisab DZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#1769AA;--d:#123B63;--l:#EAF4FC;--c:#F7FAFD;--b:#DCE8F2;--t:#18324B;--s:#718096}
+*{box-sizing:border-box;margin:0}
+body{font-family:Tajawal,'Segoe UI',Tahoma,sans-serif;color:var(--t);background:#fff;padding-bottom:84px;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:10px;padding:12px 16px}
+header h1{font-size:18px;font-weight:800;flex:1;color:var(--d)}
+.ib{border:1px solid var(--b);background:var(--c);border-radius:12px;width:40px;height:40px;font-size:18px;color:var(--p);cursor:pointer;position:relative}
+.bdg{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--p);color:#fff;border-radius:9px;font-size:11px;padding:0 5px}
+main{padding:16px;max-width:760px;margin:auto}
+.hero{background:linear-gradient(150deg,var(--d),var(--p));color:#fff;border-radius:24px;padding:22px;margin-bottom:14px}
+.hero small{opacity:.8}.hero .big{font-size:34px;font-weight:800;margin:4px 0 10px}
+.hero .sub{display:flex;gap:18px;font-size:13px;opacity:.9}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.cd{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(18,59,99,.06)}
+.cd small{color:var(--s);display:block;font-size:12px}.cd b{font-size:16px;color:var(--d)}
+h2{font-size:16px;margin:18px 0 10px;color:var(--d)}
+.tabs{display:flex;gap:6px;background:var(--l);padding:4px;border-radius:12px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;color:var(--p);font-weight:700;cursor:pointer}
+.tabs .on{background:var(--p);color:#fff}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa button{background:var(--l);border:1px solid var(--b);border-radius:14px;padding:10px 4px;font-size:12px;font-weight:700;color:var(--p);cursor:pointer}
+.qa span{display:block;font-size:20px}
+.r{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--c);border:1px solid var(--b);border-radius:14px;margin-bottom:8px}
+.ic{width:36px;height:36px;border-radius:50%;background:var(--l);color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}
+.rt{flex:1;min-width:0}.rt b,.rt small{display:block;overflow:hidden;text-overflow:ellipsis}.rt small{color:var(--s);font-size:12px}
+.ra{text-align:end;white-space:nowrap}.ra b{color:var(--d)}.ra .neg{color:var(--p)}
+.ac{display:flex;gap:4px;justify-content:flex-end;margin-top:2px}
+.ac button{border:0;background:none;color:var(--p);font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
+.b1,.b2{border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;border:1px solid var(--p)}
+.b1{background:var(--p);color:#fff}.b2{background:#fff;color:var(--p)}
+.fab{width:100%;margin-bottom:12px}
+input,select,textarea{width:100%;border:1px solid var(--b);border-radius:12px;padding:10px 12px;background:#fff;margin-top:4px}
+label{display:block;margin-bottom:10px;font-size:13px;color:var(--s)}
+.fl{display:flex;gap:8px;margin-bottom:12px}.fl>*{margin:0;flex:1}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--b);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--s);font-size:11px;padding:6px 2px;cursor:pointer;font-weight:700}
+nav button span{display:block;font-size:19px}nav .on{color:var(--p)}
+.mb{position:fixed;inset:0;background:rgba(18,59,99,.45);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.mo{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
+.mo h3{margin-bottom:14px;color:var(--d)}.bt{display:flex;gap:8px;margin-top:8px}.bt button{flex:1}
+.err{color:#b00020;font-size:13px;min-height:18px}
+.chip{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--l);color:var(--p);font-weight:700}
+.pr{height:6px;background:var(--b);border-radius:6px;margin:8px 0;overflow:hidden}.pr i{display:block;height:100%;background:var(--p)}
+.ch{width:100%;background:var(--c);border:1px solid var(--b);border-radius:16px;padding:8px}
+.lg{font-size:12px;color:var(--s);margin-top:4px}.lg i{display:inline-block;width:10px;height:10px;background:var(--p);border-radius:3px;margin-inline:4px}.lg i.x{background:#9CC6E8}
+.au{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--l)}
+.au .box{background:#fff;border-radius:24px;padding:24px;width:100%;max-width:420px;box-shadow:0 10px 30px rgba(18,59,99,.12)}
+.au h1{color:var(--d);font-size:26px;margin-bottom:4px}.au p{color:var(--s);margin-bottom:14px}
+.emp{text-align:center;color:var(--s);padding:24px}
+.dr{background:#fff;width:80%;max-width:300px;height:100%;padding:16px;align-self:stretch;overflow:auto}
+.dr button{display:block;width:100%;text-align:start;border:0;background:none;padding:13px 8px;font-weight:700;color:var(--d);border-bottom:1px solid var(--b);cursor:pointer}
+@media print{header,nav,.ac,.noprint,.fab,.qa{display:none!important}body{padding:0}}
+</style></head><body><div id="app"></div><div id="m"></div>
+<script>
+const L={dash:'لوحة التحكم|Tableau de bord',inc:'المداخيل|Revenus',exp:'المصاريف|Dépenses',cd:'ديون الزبائن|Dettes clients',sd:'ديون الموردين|Dettes fournisseurs',mr:'التقرير الشهري|Rapport mensuel',ar:'التقرير السنوي|Rapport annuel',hist:'سجل العمليات|Historique',notif:'التنبيهات|Notifications',set:'الإعدادات|Paramètres',more:'المزيد|Plus',
+add:'إضافة|Ajouter',save:'حفظ|Enregistrer',cancel:'إلغاء|Annuler',del:'حذف|Supprimer',edit:'تعديل|Modifier',q:'بحث...|Rechercher...',amt:'المبلغ (دج)|Montant (DA)',desc:'الوصف|Description',cat:'الفئة|Catégorie',date:'التاريخ|Date',note:'ملاحظات|Notes',
+ti:'إجمالي المداخيل|Total revenus',te:'إجمالي المصاريف|Total dépenses',np:'صافي الربح|Bénéfice net',cash:'الرصيد النقدي|Solde de caisse',cdb:'ديون الزبائن|Créances clients',sdb:'ديون الموردين|Dettes fournisseurs',recent:'آخر العمليات|Dernières opérations',none:'لا توجد بيانات بعد|Aucune donnée',
+day:'اليوم|Jour',mon:'الشهر|Mois',yr:'السنة|Année',bad:'أدخل مبلغا صحيحا أكبر من 0|Entrez un montant valide > 0',sure:'متأكد؟|Confirmer ?',
+login:'دخول|Connexion',reg:'حساب جديد|Créer un compte',name:'الاسم الكامل|Nom complet',email:'البريد الإلكتروني|E-mail',phone:'رقم الهاتف|Téléphone',pass:'كلمة السر (8 أحرف على الأقل)|Mot de passe (8 car. min.)',out:'خروج|Déconnexion',
+rec:'نسيت كلمة السر|Mot de passe oublié',code:'رمز الاسترجاع|Code de récupération',newp:'كلمة سر جديدة|Nouveau mot de passe',oldp:'كلمة السر الحالية|Mot de passe actuel',wrong:'بيانات غير صحيحة|Identifiants incorrects',exists:'هذا البريد مسجل من قبل|E-mail déjà utilisé',inv:'تحقق من المعلومات المدخلة|Vérifiez les informations',
+keep:'احفظ رمز الاسترجاع، يظهر مرة واحدة فقط:|Notez ce code, affiché une seule fois :',tag:'تسيير تجارتك، دينار بدينار|Gérez votre commerce, dinar par dinar',
+sale:'مبيعات|Ventes',serv:'خدمات|Services',oth:'مداخيل أخرى|Autres revenus',
+e1:'شراء السلع|Achats de marchandises',e2:'الكراء|Loyer',e3:'الكهرباء والماء|Électricité et eau',e4:'النقل|Transport',e5:'أجور العمال|Salaires',e6:'التغليف|Emballage',e7:'التسويق والإشهار|Marketing et publicité',e8:'الصيانة|Maintenance',e9:'مصاريف أخرى|Autres dépenses',
+custom:'فئات مصاريف خاصة|Catégories personnalisées',newc:'اسم فئة جديدة|Nouvelle catégorie',
+cust:'اسم الزبون|Nom du client',supp:'اسم المورد|Nom du fournisseur',due:'تاريخ الاستحقاق|Échéance',pay:'تسديد|Paiement',rem:'المتبقي|Reste',paid:'مسدد|Payé',part:'مسدد جزئيا|Partiel',unp:'غير مسدد|Impayé',tot:'المجموع|Total',pays:'الدفعات|Paiements',over:'متأخر|En retard',all:'الكل|Tous',st:'الحالة|Statut',
+cp:'تحصيل دين|Encaissement',sp:'تسديد مورد|Paiement fournisseur',dc:'دين زبون جديد|Nouvelle créance',ds:'دين مورد جديد|Nouvelle dette',
+cnt:'عدد العمليات|Opérations',cre:'ديون جديدة|Nouvelles dettes',pyt:'دفعات الشهر|Paiements du mois',outd:'الديون المتبقية|Dettes restantes',best:'أفضل شهر|Meilleur mois',worst:'أضعف شهر|Mois le plus faible',
+pdf:'تصدير PDF|Exporter PDF',csv:'تصدير CSV|Exporter CSV',bk:'نسخة احتياطية|Sauvegarde',rs:'استرجاع نسخة|Restaurer',lang:'اللغة|Langue',open:'الرصيد الافتتاحي (دج)|Solde initial (DA)',nt:'تفعيل التنبيهات|Activer les notifications',prof:'الملف الشخصي|Profil',chp:'تغيير كلمة السر|Changer le mot de passe',done:'تم الحفظ|Enregistré',
+n1:'ينتهي خلال أيام|Échéance proche',n2:'ملخص الشهر|Résumé du mois',typ:'النوع|Type'};
+const t=k=>(L[k]||k).split('|')[lang=='ar'?0:1];
+const EC=['e1','e2','e3','e4','e5','e6','e7','e8','e9'],IC=['sale','serv','oth'];
+const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fd=d=>d?d.split('-').reverse().join('/'):'';
+let lang=localStorage.hd_lang||'ar',U=null,D=null,page='dash',ui={};
+const fmt=n=>new Intl.NumberFormat(lang=='ar'?'ar-DZ-u-nu-latn':'fr-DZ',{maximumFractionDigits:2}).format(n)+(lang=='ar'?' د.ج':' DA');
+const users=()=>JSON.parse(localStorage.hd_users||'{}'),sv=()=>localStorage['hd_d_'+U.id]=JSON.stringify(D);
+const cl=c=>L[c]?t(c):esc(c);
+async function H(p,s){let k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);let b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+function load(u){U=u;D=JSON.parse(localStorage['hd_d_'+u.id]||'null')||{tx:[],debts:[],open:0,cats:[],notif:true};page='dash';go('dash')}
+/* ---------- calculations ---------- */
+const sum=a=>a.reduce((x,y)=>x+y,0),paidOf=d=>sum(d.pays.map(p=>p.amt)),remOf=d=>d.amt-paidOf(d);
+const S=(f=()=>true)=>{let a=D.tx.filter(f),i=sum(a.filter(x=>x.type=='i').map(x=>x.amt)),e=sum(a.filter(x=>x.type=='e').map(x=>x.amt));return{i,e,p:i-e,n:a.length}};
+const DB=k=>{let a=D.debts.filter(d=>d.k==k),t_=sum(a.map(d=>d.amt)),p=sum(a.map(paidOf));return{t:t_,p,r:t_-p}};
+const cashBal=()=>{let s=S();return D.open+s.i-s.e+DB('c').p-DB('s').p};
+const st=d=>remOf(d)<=0?'paid':paidOf(d)>0?'part':'unp';
+/* ---------- ui helpers ---------- */
+function form(title,fs,ok){$('#m').innerHTML=`<div class=mb onclick="if(event.target==this)cm()"><form class=mo onsubmit="return false"><h3>${title}</h3>${fs.map(f=>`<label>${f.l}${f.t=='select'?`<select name=${f.n}>${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t=='area'?`<textarea name=${f.n} rows=2>${esc(f.v)}</textarea>`:`<input name=${f.n} type=${f.t||'text'} value="${esc(f.v)}" ${f.t=='number'?'step=any inputmode=decimal':''} ${f.r?'required':''}>`}</label>`).join('')}<div class=err></div><div class=bt><button class=b1 id=ok>${t('save')}</button><button class="b2" type=button onclick=cm()>${t('cancel')}</button></div></form></div>`;
+$('#ok').onclick=()=>{let fm=$('#m form');if(!fm.reportValidity())return;let r=ok(Object.fromEntries(new FormData(fm)));if(r)$('.err').textContent=r;else{cm();go()}}}
+const cm=()=>$('#m').innerHTML='';
+const row=(ic,ti,sub,amt,acts,cls)=>`<div class=r><div class=ic>${ic}</div><div class=rt><b>${esc(ti)}</b><small>${sub}</small></div><div class=ra><b class="${cls||''}">${amt}</b>${acts?`<div class=ac>${acts}</div>`:''}</div></div>`;
+const stat=(l,v)=>`<div class=cd><small>${l}</small><b>${v}</b></div>`;
+function chart(lb,a,b){let mx=Math.max(1,...a,...b),bw=300/lb.length;return`<svg viewBox="0 0 300 130" class=ch>${lb.map((l,i)=>{let x=a[i]/mx*100,y=b[i]/mx*100;return`<rect x=${i*bw+bw*.12} y=${110-x} width=${bw*.36} height=${x} rx=2 fill="#1769AA"/><rect x=${i*bw+bw*.5} y=${110-y} width=${bw*.36} height=${y} rx=2 fill="#9CC6E8"/><text x=${i*bw+bw/2} y=124 font-size=${lb.length>12?6:8} text-anchor=middle fill="#718096">${l}</text>`}).join('')}</svg><div class=lg><i></i>${t('inc')} <i class=x></i>${t('exp')}</div>`}
+const mname=i=>new Date(2000,i,1).toLocaleDateString(lang=='ar'?'ar-DZ-u-nu-latn':'fr-FR',{month:'short'});
+function dl(name,rows){let c='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=name;a.click()}
+/* ---------- transactions ---------- */
+function txForm(type,id){let x=D.tx.find(y=>y.id==id)||{},cats=type=='i'?IC:[...EC,...D.cats];
+form(t(type=='i'?'inc':'exp'),[{n:'amt',l:t('amt'),t:'number',v:x.amt,r:1},{n:'cat',l:t('cat'),t:'select',v:x.cat,o:cats.map(c=>[c,L[c]?t(c):c])},{n:'desc',l:t('desc'),v:x.desc},{n:'date',l:t('date'),t:'date',v:x.date||today(),r:1},{n:'note',l:t('note'),t:'area',v:x.note}],v=>{let a=+v.amt;if(!(a>0))return t('bad');let o={id:x.id||uid(),type,amt:a,cat:v.cat,desc:v.desc,date:v.date,note:v.note};x.id?D.tx[D.tx.findIndex(y=>y.id==x.id)]=o:D.tx.push(o);sv()})}
+const delTx=id=>{if(confirm(t('sure'))){D.tx=D.tx.filter(x=>x.id!=id);sv();go()}};
+function txl(type){let q=(ui.q||'').toLowerCase();return D.tx.filter(x=>x.type==type&&(!ui.m||x.date.startsWith(ui.m))&&(!ui.c||x.cat==ui.c)&&(x.desc+cl(x.cat)+(x.note||'')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>row(type=='i'?'+':'−',x.desc||cl(x.cat),`${cl(x.cat)} · ${fd(x.date)}${x.note?'<br>'+esc(x.note):''}`,fmt(x.amt),`<button onclick="txForm('${type}','${x.id}')">${t('edit')}</button><button onclick="delTx('${x.id}')">${t('del')}</button>`)).join('')||`<div class=emp>${t('none')}</div>`}
+function txPage(type){let td=today(),f=x=>x.type==type,s=a=>sum(D.tx.filter(x=>f(x)&&x.date.startsWith(a)).map(x=>x.amt)),cats=type=='i'?IC:[...EC,...D.cats];
+return`<button class="b1 fab" onclick="txForm('${type}')">+ ${t('add')}</button><div class="g g3">${stat(t('day'),fmt(s(td)))}${stat(t('mon'),fmt(s(td.slice(0,7))))}${stat(t('yr'),fmt(s(td.slice(0,4))))}</div>
+<input placeholder="${t('q')}" oninput="ui.q=this.value;u()"><div class=fl style="margin-top:8px"><input type=month onchange="ui.m=this.value;u()"><select onchange="ui.c=this.value;u()"><option value="">${t('all')}</option>${cats.map(c=>`<option value="${esc(c)}">${cl(c)}</option>`).join('')}</select></div><div id=lst>${txl(type)}</div>`}
+/* ---------- debts ---------- */
+function debtForm(k,id){let x=D.debts.find(y=>y.id==id)||{};form(t(k=='c'?'dc':'ds'),[{n:'name',l:t(k=='c'?'cust':'supp'),v:x.name,r:1},{n:'phone',l:t('phone'),t:'tel',v:x.phone},{n:'amt',l:t('amt'),t:'number',v:x.amt,r:1},{n:'date',l:t('date'),t:'date',v:x.date||today(),r:1},{n:'due',l:t('due'),t:'date',v:x.due},{n:'desc',l:t('desc'),v:x.desc}],v=>{let a=+v.amt;if(!(a>0))return t('bad');if(x.id&&a<paidOf(x))return t('bad');let o={...x,id:x.id||uid(),k,name:v.name.trim(),phone:v.phone,amt:a,date:v.date,due:v.due,desc:v.desc,pays:x.pays||[]};x.id?D.debts[D.debts.findIndex(y=>y.id==x.id)]=o:D.debts.push(o);sv()})}
+function payForm(id){let d=D.debts.find(y=>y.id==id);form(t('pay')+' — '+esc(d.name),[{n:'amt',l:t('amt')+' ('+t('rem')+': '+fmt(remOf(d))+')',t:'number',r:1},{n:'date',l:t('date'),t:'date',v:today(),r:1}],v=>{let a=+v.amt;if(!(a>0)||a>remOf(d)+1e-9)return t('bad');d.pays.push({id:uid(),amt:a,date:v.date});sv()})}
+const delDebt=id=>{if(confirm(t('sure'))){D.debts=D.debts.filter(x=>x.id!=id);sv();go()}};
+const delPay=(id,p)=>{if(confirm(t('sure'))){let d=D.debts.find(x=>x.id==id);d.pays=d.pays.filter(x=>x.id!=p);sv();go()}};
+function dlst(k){let q=(ui.q||'').toLowerCase();return D.debts.filter(d=>d.k==k&&(d.name+d.phone+(d.desc||'')).toLowerCase().includes(q)&&(!ui.s||st(d)==ui.s)).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>{let p=paidOf(d),od=remOf(d)>0&&d.due&&d.due<today();return`<div class=cd style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(d.name)}</b><small>${esc(d.phone||'')} ${d.desc?'· '+esc(d.desc):''}</small></div><span class=chip>${od?t('over'):t(st(d))}</span></div>
+<div class=pr><i style="width:${Math.min(100,p/d.amt*100)}%"></i></div><small>${t('tot')}: ${fmt(d.amt)} · ${t('paid')}: ${fmt(p)}</small><b>${t('rem')}: ${fmt(remOf(d))}</b><small>${fd(d.date)}${d.due?' → '+t('due')+' '+fd(d.due):''}</small>
+${d.pays.map(y=>`<small>• ${fd(y.date)} — ${fmt(y.amt)} <a href="#" onclick="delPay('${d.id}','${y.id}');return false" style="color:var(--p)">✕</a></small>`).join('')}
+<div class=ac style="justify-content:flex-start;margin-top:6px">${remOf(d)>0?`<button onclick="payForm('${d.id}')">${t('pay')}</button>`:''}<button onclick="debtForm('${k}','${d.id}')">${t('edit')}</button><button onclick="delDebt('${d.id}')">${t('del')}</button></div></div>`}).join('')||`<div class=emp>${t('none')}</div>`}
+function dPage(k){let b=DB(k);return`<button class="b1 fab" onclick="debtForm('${k}')">+ ${t('add')}</button><div class="g g3">${stat(t('tot'),fmt(b.t))}${stat(t('paid'),fmt(b.p))}${stat(t('rem'),fmt(b.r))}</div><div class=fl><input placeholder="${t('q')}" oninput="ui.q=this.value;u()"><select onchange="ui.s=this.value;u()"><option value="">${t('all')}</option>${['paid','part','unp'].map(s=>`<option value=${s}>${t(s)}</option>`).join('')}</select></div><div id=lst>${dlst(k)}</div>`}
+/* ---------- history ---------- */
+function rows(){let r=D.tx.map(x=>({k:x.type,amt:x.amt,date:x.date,ti:x.desc||cl(x.cat),sub:cl(x.cat),id:x.id,note:x.note}));D.debts.forEach(d=>{r.push({k:d.k+'d',amt:d.amt,date:d.date,ti:d.name,sub:t(d.k=='c'?'dc':'ds'),note:d.desc});d.pays.forEach(p=>r.push({k:d.k+'p',amt:p.amt,date:p.date,ti:d.name,sub:t(d.k=='c'?'cp':'sp')}))});return r.sort((a,b)=>b.date.localeCompare(a.date))}
+function hl(){let q=(ui.q||'').toLowerCase();return rows().filter(r=>(!ui.s||r.k==ui.s)&&(!ui.m||r.date.startsWith(ui.m))&&(r.ti+r.sub+(r.note||'')).toLowerCase().includes(q)).map(r=>row({i:'+',e:'−',cp:'↓',sp:'↑',cd:'•',sd:'•'}[r.k]||'•',r.ti,`${r.sub} · ${fd(r.date)}${r.note?'<br>'+esc(r.note):''}`,fmt(r.amt),r.id?`<button onclick="txForm('${r.k}','${r.id}')">${t('edit')}</button><button onclick="delTx('${r.id}')">${t('del')}</button>`:'',r.k=='e'||r.k=='sp'?'neg':'')).join('')||`<div class=emp>${t('none')}</div>`}
+/* ---------- reports ---------- */
+function repHead(){return`<div class="fl noprint"><button class=b2 onclick="window.print()">${t('pdf')}</button></div>`}
+function mrep(){let m=ui.rm||today().slice(0,7),f=x=>x.date.startsWith(m),s=S(f),[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),a=Array(n).fill(0),b=Array(n).fill(0);D.tx.filter(f).forEach(x=>(x.type=='i'?a:b)[+x.date.slice(8)-1]+=x.amt);
+let cr=k=>sum(D.debts.filter(d=>d.k==k&&f(d)).map(d=>d.amt)),py=k=>sum(D.debts.filter(d=>d.k==k).flatMap(d=>d.pays).filter(f).map(p=>p.amt));
+return`<label class=noprint>${t('mon')}<input type=month value="${m}" onchange="ui.rm=this.value;go()"></label><div class=g>${stat(t('ti'),fmt(s.i))}${stat(t('te'),fmt(s.e))}${stat(t('np'),fmt(s.p))}${stat(t('cnt'),s.n)}${stat(t('cd')+' ('+t('cre')+')',fmt(cr('c')))}${stat(t('sd')+' ('+t('cre')+')',fmt(cr('s')))}${stat(t('cd')+' ('+t('pyt')+')',fmt(py('c')))}${stat(t('sd')+' ('+t('pyt')+')',fmt(py('s')))}${stat(t('cd')+' ('+t('outd')+')',fmt(DB('c').r))}${stat(t('sd')+' ('+t('outd')+')',fmt(DB('s').r))}</div>${chart(a.map((_,i)=>i+1),a,b)}${repHead()}`}
+function arep(){let y=ui.ry||today().slice(0,4),a=[],b=[],p=[];for(let i=0;i<12;i++){let s=S(x=>x.date.startsWith(y+'-'+String(i+1).padStart(2,'0')));a.push(s.i);b.push(s.e);p.push(s.p)}let s=S(x=>x.date.startsWith(y)),act=p.map((v,i)=>a[i]||b[i]?i:-1).filter(i=>i>=0),bi=act.length?act.reduce((u,v)=>p[v]>p[u]?v:u):-1,wi=act.length?act.reduce((u,v)=>p[v]<p[u]?v:u):-1;
+return`<label class=noprint>${t('yr')}<input type=number value="${y}" min=2000 max=2100 onchange="ui.ry=this.value;go()"></label><div class=g>${stat(t('ti'),fmt(s.i))}${stat(t('te'),fmt(s.e))}${stat(t('np'),fmt(s.p))}${stat(t('cnt'),s.n)}${stat(t('cd')+' ('+t('outd')+')',fmt(DB('c').r))}${stat(t('sd')+' ('+t('outd')+')',fmt(DB('s').r))}${stat(t('best'),bi<0?'-':mname(bi)+' · '+fmt(p[bi]))}${stat(t('worst'),wi<0?'-':mname(wi)+' · '+fmt(p[wi]))}</div>${chart(a.map((_,i)=>mname(i)),a,b)}<h2>${t('np')}</h2>${p.map((v,i)=>row(i+1,mname(i),'',fmt(v))).join('')}${repHead()}`}
+/* ---------- notifications ---------- */
+function notes(){if(!D.notif)return[];let td=today(),in3=new Date(Date.now()+3*864e5).toISOString().slice(0,10),r=[];D.debts.filter(d=>remOf(d)>0&&d.due).sort((a,b)=>a.due.localeCompare(b.due)).forEach(d=>{if(d.due<td)r.push([t('over'),`${d.name} — ${fmt(remOf(d))} (${fd(d.due)})`]);else if(d.due<=in3)r.push([t('n1'),`${d.name} — ${fmt(remOf(d))} (${fd(d.due)})`])});let s=S(x=>x.date.startsWith(td.slice(0,7)));r.push([t('n2'),`${t('ti')}: ${fmt(s.i)} · ${t('te')}: ${fmt(s.e)} · ${t('np')}: ${fmt(s.p)}`]);return r}
+/* ---------- pages ---------- */
+const P={
+dash(){let td=today(),per=ui.per||'m',pf=x=>x.date.startsWith(td.slice(0,per=='d'?10:per=='m'?7:4)),s=S(pf),y=td.slice(0,4),a=[],b=[];for(let i=0;i<12;i++){let q=S(x=>x.date.startsWith(y+'-'+String(i+1).padStart(2,'0')));a.push(q.i);b.push(q.e)}let all=S();
+return`<div class=hero><small>${t('cash')}</small><div class=big>${fmt(cashBal())}</div><div class=sub><span>${t('cdb')}: ${fmt(DB('c').r)}</span><span>${t('sdb')}: ${fmt(DB('s').r)}</span></div></div>
+<div class=qa><button onclick="txForm('i')"><span>+</span>${t('inc')}</button><button onclick="txForm('e')"><span>−</span>${t('exp')}</button><button onclick="debtForm('c')"><span>↓</span>${t('cd')}</button><button onclick="debtForm('s')"><span>↑</span>${t('sd')}</button></div>
+<h2>${t('np')}</h2><div class=tabs>${[['d','day'],['m','mon'],['y','yr']].map(([k,l])=>`<button class="${per==k?'on':''}" onclick="ui.per='${k}';go()">${t(l)}</button>`).join('')}</div>
+<div class="g g3">${stat(t('inc'),fmt(s.i))}${stat(t('exp'),fmt(s.e))}${stat(t('np'),fmt(s.p))}</div>
+<div class=g>${stat(t('ti')+' (∑)',fmt(all.i))}${stat(t('te')+' (∑)',fmt(all.e))}</div>${chart(a.map((_,i)=>mname(i)),a,b)}
+<h2>${t('recent')}</h2>${rows().filter(r=>r.k=='i'||r.k=='e').slice(0,5).map(r=>row(r.k=='i'?'+':'−',r.ti,r.sub+' · '+fd(r.date),fmt(r.amt),'',r.k=='e'?'neg':'')).join('')||`<div class=emp>${t('none')}</div>`}`},
+inc:()=>txPage('i'),exp:()=>txPage('e'),cd:()=>dPage('c'),sd:()=>dPage('s'),mr:mrep,ar:arep,
+hist(){return`<input placeholder="${t('q')}" oninput="ui.q=this.value;u()"><div class=fl style="margin-top:8px"><input type=month onchange="ui.m=this.value;u()"><select onchange="ui.s=this.value;u()"><option value="">${t('all')}</option>${[['i','inc'],['e','exp'],['cp','cp'],['sp','sp'],['cd','dc'],['sd','ds']].map(([k,l])=>`<option value=${k}>${t(l)}</option>`).join('')}</select></div><div id=lst>${hl()}</div>`},
+notif:()=>notes().map(n=>row('!',n[0],'',n[1])).join('')||`<div class=emp>${t('none')}</div>`,
+set(){return`<h2>${t('prof')}</h2><div class=cd><b>${esc(U.name)}</b><small>${esc(U.email)} · ${esc(U.phone)}</small></div>
+<h2>${t('lang')}</h2><div class=tabs><button class="${lang=='ar'?'on':''}" onclick="setLang('ar')">العربية</button><button class="${lang=='fr'?'on':''}" onclick="setLang('fr')">Français</button></div>
+<label>${t('open')}<input type=number inputmode=decimal value="${D.open}" onchange="D.open=Math.max(0,+this.value||0);sv()"></label>
+<label style="display:flex;gap:8px;align-items:center"><input type=checkbox style="width:auto;margin:0" ${D.notif?'checked':''} onchange="D.notif=this.checked;sv();go()">${t('nt')}</label>
+<h2>${t('custom')}</h2><div class=fl><input id=nc placeholder="${t('newc')}"><button class=b1 style="flex:none" onclick="addCat()">+</button></div><div>${D.cats.map((c,i)=>`<span class=chip>${esc(c)} <a href="#" onclick="D.cats.splice(${i},1);sv();go();return false">✕</a></span> `).join('')}</div>
+<h2>${t('bk')}</h2><div class=fl><button class=b2 onclick="bk()">${t('bk')}</button><label class=b2 style="margin:0;text-align:center;cursor:pointer;padding:11px 0;border-radius:12px;border:1px solid var(--p);color:var(--p);font-weight:700">${t('rs')}<input type=file accept=.json hidden onchange="rs(this.files[0])"></label></div><div class=fl><button class=b2 onclick="csv()">${t('csv')}</button></div>
+<div class=fl><button class=b2 onclick="chPass()">${t('chp')}</button><button class=b1 onclick="logout()">${t('out')}</button></div>`}};
+const LST={inc:()=>txl('i'),exp:()=>txl('e'),cd:()=>dlst('c'),sd:()=>dlst('s'),hist:hl};
+const u=()=>{$('#lst').innerHTML=LST[page]()};
+function addCat(){let v=$('#nc').value.trim();if(v&&!D.cats.includes(v)&&!EC.includes(v)){D.cats.push(v);sv();go()}}
+function setLang(l){lang=l;localStorage.hd_lang=l;go()}
+function bk(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='hisab-dz-backup-'+today()+'.json';a.click()}
+function rs(f){if(!f)return;f.text().then(s=>{try{let o=JSON.parse(s);if(!Array.isArray(o.tx)||!Array.isArray(o.debts))throw 0;D={tx:o.tx,debts:o.debts,open:+o.open||0,cats:o.cats||[],notif:o.notif!==false};sv();go()}catch{alert(t('inv'))}})}
+function csv(){dl('hisab-dz-'+today()+'.csv',[[t('date'),t('typ'),t('cat'),t('desc'),t('amt'),t('note')],...rows().map(r=>[r.date,r.k,r.sub,r.ti,r.amt,r.note||''])])}
+function chPass(){form(t('chp'),[{n:'o',l:t('oldp'),t:'password',r:1},{n:'n',l:t('newp'),t:'password',r:1}],v=>{if(v.n.length<8)return t('inv');return H(v.o,U.salt).then(async h=>{if(h!=U.hash)return $('.err').textContent=t('wrong');let us=users(),x=us[U.email];x.hash=await H(v.n,x.salt);U.hash=x.hash;localStorage.hd_users=JSON.stringify(us);cm();alert(t('done'))})&&0})}
+function logout(){localStorage.removeItem('hd_sess');U=D=null;auth()}
+/* ---------- shell ---------- */
+const NAV=['dash','inc','exp','cd','sd','mr','ar','hist','notif','set'],ICN={dash:'⌂',inc:'+',exp:'−',cd:'↓',more:'≡'};
+function go(p){if(!U)return auth();if(p){page=p;ui={};$('#dr')&&0;window.scrollTo(0,0)}document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+let nn=notes().length-(D.notif?1:0);
+$('#app').innerHTML=`<header><h1>Hisab DZ · ${t(page)}</h1><button class=ib onclick="go('notif')">!${nn>0?`<span class=bdg>${nn}</span>`:''}</button><button class=ib onclick="go('set')">⚙</button></header><main>${P[page]()}</main><nav>${['dash','inc','exp','cd'].map(k=>`<button class="${page==k?'on':''}" onclick="go('${k}')"><span>${ICN[k]}</span>${t(k)}</button>`).join('')}<button onclick="menu()"><span>≡</span>${t('more')}</button></nav>`}
+function menu(){$('#m').innerHTML=`<div class=mb style="justify-content:${lang=='ar'?'flex-start':'flex-end'}" onclick="if(event.target==this)cm()"><div class=dr>${NAV.map(k=>`<button onclick="cm();go('${k}')">${t(k)}</button>`).join('')}</div></div>`}
+/* ---------- auth ---------- */
+function auth(mode){mode=mode||'login';document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+let fl={login:['email','pass'],reg:['name','email','phone','pass'],rec:['email','code','newp']}[mode],ty={email:'email',phone:'tel',pass:'password',newp:'password'};
+$('#app').innerHTML=`<div class=au><form class=box onsubmit="return false"><h1>Hisab DZ</h1><p>${t('tag')}</p><div class=tabs><button type=button class="${mode=='login'?'on':''}" onclick="auth('login')">${t('login')}</button><button type=button class="${mode=='reg'?'on':''}" onclick="auth('reg')">${t('reg')}</button></div>
+${fl.map(f=>`<label>${t(f)}<input name=${f} type="${ty[f]||'text'}" required ${f=='pass'?'minlength=8 autocomplete=current-password':''}></label>`).join('')}<div class=err></div><button class="b1" style="width:100%" id=go>${t(mode=='login'?'login':mode=='reg'?'reg':'save')}</button>
+${mode!='rec'?`<p style="margin:12px 0 0"><a href="#" onclick="auth('rec');return false" style="color:var(--p)">${t('rec')}</a> · <a href="#" onclick="setLang('${lang=='ar'?'fr':'ar'}');return false" style="color:var(--p)">${lang=='ar'?'Français':'العربية'}</a></p>`:''}</form></div>`;
+$('#go').onclick=async()=>{let fm=$('.au form');if(!fm.reportValidity())return;let v=Object.fromEntries(new FormData(fm)),us=users(),er=$('.err'),em=(v.email||'').trim().toLowerCase();
+try{if(mode=='reg'){if(us[em])return er.textContent=t('exists');if(v.pass.length<8||v.phone.replace(/\D/g,'').length<9)return er.textContent=t('inv');let salt=rnd(16),rc=rnd(8),o={id:uid(),name:v.name.trim(),email:em,phone:v.phone,salt,hash:await H(v.pass,salt),rhash:await H(rc,salt)};us[em]=o;localStorage.hd_users=JSON.stringify(us);localStorage.hd_sess=o.id;alert(t('keep')+'\n\n'+rc);load(o)}
+else if(mode=='login'){let o=us[em];if(!o||await H(v.pass,o.salt)!=o.hash)return er.textContent=t('wrong');localStorage.hd_sess=o.id;load(o)}
+else{let o=us[em];if(!o||v.newp.length<8||await H(v.code.trim().toUpperCase(),o.salt)!=o.rhash)return er.textContent=t('wrong');o.hash=await H(v.newp,o.salt);localStorage.hd_users=JSON.stringify(us);auth('login')}}catch(x){er.textContent=t('inv')}}}
+(()=>{let id=localStorage.hd_sess,o=Object.values(users()).find(x=>x.id==id);o?load(o):auth()})();
+</script></body></html>
