@@ -180,7 +180,7 @@ else if(mode=='login'){let o=us[em];if(!o||await H(v.pass,o.salt)!=o.hash)return
 else{let o=us[em];if(!o||v.newp.length<8||await H(v.code.trim().toUpperCase(),o.salt)!=o.rhash)return er.textContent=t('wrong');o.hash=await H(v.newp,o.salt);localStorage.hd_users=JSON.stringify(us);auth('login')}}catch(x){er.textContent=t('inv')}}}
 (()=>{let id=localStorage.hd_sess,o=Object.values(users()).find(x=>x.id==id);o?load(o):auth()})();
 </script>
-</script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/congenial-invention/sw.js")
