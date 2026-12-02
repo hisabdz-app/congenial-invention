@@ -60,6 +60,7 @@ nav button span{display:block;font-size:19px}nav .on{color:var(--p)}
 .dr button{display:block;width:100%;text-align:start;border:0;background:none;padding:13px 8px;font-weight:700;color:var(--d);border-bottom:1px solid var(--b);cursor:pointer}
 @media print{header,nav,.ac,.noprint,.fab,.qa{display:none!important}body{padding:0}}
 </style></head><body><div id="app"></div><div id="m"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const L={dash:'لوحة التحكم|Tableau de bord',inc:'المداخيل|Revenus',exp:'المصاريف|Dépenses',cd:'ديون الزبائن|Dettes clients',sd:'ديون الموردين|Dettes fournisseurs',mr:'التقرير الشهري|Rapport mensuel',ar:'التقرير السنوي|Rapport annuel',hist:'سجل العمليات|Historique',notif:'التنبيهات|Notifications',set:'الإعدادات|Paramètres',more:'المزيد|Plus',
 add:'إضافة|Ajouter',save:'حفظ|Enregistrer',cancel:'إلغاء|Annuler',del:'حذف|Supprimer',edit:'تعديل|Modifier',q:'بحث...|Rechercher...',amt:'المبلغ (دج)|Montant (DA)',desc:'الوصف|Description',cat:'الفئة|Catégorie',date:'التاريخ|Date',note:'ملاحظات|Notes',
@@ -84,11 +85,57 @@ const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).t
 const fd=d=>d?d.split('-').reverse().join('/'):'';
 let lang=localStorage.hd_lang||'ar',U=null,D=null,page='dash',ui={};
 const fmt=n=>new Intl.NumberFormat(lang=='ar'?'ar-DZ-u-nu-latn':'fr-DZ',{maximumFractionDigits:2}).format(n)+(lang=='ar'?' د.ج':' DA');
-const users=()=>JSON.parse(localStorage.hd_users||'{}'),sv=()=>localStorage['hd_d_'+U.id]=JSON.stringify(D);
+const SB_URL='https://hlfvibrpbnjzqqyfrpad.supabase.co';
+const SB_KEY='sb_publishable_-1v9_PAVLQMu9LmVGQ066A_YPUHap_n';
+if(!window.supabase){document.getElementById('app').innerHTML='<div class=au><div class=box>تعذر تحميل خدمة الحسابات. تحقق من الإنترنت ثم أعد فتح التطبيق.</div></div>';throw new Error('Supabase library failed to load')}
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const users=()=>{try{return JSON.parse(localStorage.hd_users||'{}')}catch{return {}}};
+let saveChain=Promise.resolve();
+async function cloudSave(userId,data){
+  const found=await sb.from('merchant_data').select('id').eq('user_id',userId).limit(1);
+  if(found.error)throw found.error;
+  const payload={data,updated:new Date().toISOString()};
+  if(found.data&&found.data.length){
+    const result=await sb.from('merchant_data').update(payload).eq('id',found.data[0].id);
+    if(result.error)throw result.error;
+  }else{
+    const result=await sb.from('merchant_data').insert({id:crypto.randomUUID(),user_id:userId,...payload});
+    if(result.error)throw result.error;
+  }
+}
+const sv=()=>{
+  if(!U||!D)return;
+  const id=U.id,snapshot=JSON.parse(JSON.stringify(D));
+  localStorage['hd_cloud_'+id]=JSON.stringify(snapshot);
+  saveChain=saveChain.then(()=>cloudSave(id,snapshot)).catch(e=>{
+    console.error('Hisab DZ cloud save error:',e);
+    alert(lang=='ar'?'تعذر حفظ البيانات في السحابة. تحقق من الاتصال ثم أعد المحاولة.':'Échec de la sauvegarde cloud. Vérifiez la connexion et réessayez.');
+  });
+  return saveChain;
+};
 const cl=c=>L[c]?t(c):esc(c);
 async function H(p,s){let k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);let b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
-function load(u){U=u;D=JSON.parse(localStorage['hd_d_'+u.id]||'null')||{tx:[],debts:[],open:0,cats:[],notif:true};page='dash';go('dash')}
+const emptyData=()=>({tx:[],debts:[],open:0,cats:[],notif:true});
+async function loadSession(session){
+  const user=session.user,uid=user.id;
+  const meta=user.user_metadata||{};
+  const result=await sb.from('merchant_data').select('id,data').eq('user_id',uid).limit(1);
+  if(result.error){alert(lang=='ar'?'تعذر تحميل بياناتك من السحابة: '+result.error.message:'Impossible de charger vos données: '+result.error.message);return auth('login')}
+  let data=result.data&&result.data.length?result.data[0].data:null;
+  if(!data){
+    const legacy=users()[(user.email||'').toLowerCase()];
+    if(legacy){
+      try{data=JSON.parse(localStorage['hd_d_'+legacy.id]||'null')}catch{}
+    }
+    data=data||emptyData();
+    try{await cloudSave(uid,data)}catch(e){alert(lang=='ar'?'تعذر إنشاء مساحة بياناتك: '+e.message:'Impossible de créer vos données: '+e.message);return auth('login')}
+  }
+  D={...emptyData(),...data,tx:Array.isArray(data.tx)?data.tx:[],debts:Array.isArray(data.debts)?data.debts:[],cats:Array.isArray(data.cats)?data.cats:[]};
+  U={id:uid,name:meta.full_name||user.email||'',email:user.email||'',phone:meta.phone||''};
+  localStorage['hd_cloud_'+uid]=JSON.stringify(D);
+  page='dash';go('dash');
+}
 /* ---------- calculations ---------- */
 const sum=a=>a.reduce((x,y)=>x+y,0),paidOf=d=>sum(d.pays.map(p=>p.amt)),remOf=d=>d.amt-paidOf(d);
 const S=(f=()=>true)=>{let a=D.tx.filter(f),i=sum(a.filter(x=>x.type=='i').map(x=>x.amt)),e=sum(a.filter(x=>x.type=='e').map(x=>x.amt));return{i,e,p:i-e,n:a.length}};
@@ -160,25 +207,68 @@ function setLang(l){lang=l;localStorage.hd_lang=l;go()}
 function bk(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='hisab-dz-backup-'+today()+'.json';a.click()}
 function rs(f){if(!f)return;f.text().then(s=>{try{let o=JSON.parse(s);if(!Array.isArray(o.tx)||!Array.isArray(o.debts))throw 0;D={tx:o.tx,debts:o.debts,open:+o.open||0,cats:o.cats||[],notif:o.notif!==false};sv();go()}catch{alert(t('inv'))}})}
 function csv(){dl('hisab-dz-'+today()+'.csv',[[t('date'),t('typ'),t('cat'),t('desc'),t('amt'),t('note')],...rows().map(r=>[r.date,r.k,r.sub,r.ti,r.amt,r.note||''])])}
-function chPass(){form(t('chp'),[{n:'o',l:t('oldp'),t:'password',r:1},{n:'n',l:t('newp'),t:'password',r:1}],v=>{if(v.n.length<8)return t('inv');return H(v.o,U.salt).then(async h=>{if(h!=U.hash)return $('.err').textContent=t('wrong');let us=users(),x=us[U.email];x.hash=await H(v.n,x.salt);U.hash=x.hash;localStorage.hd_users=JSON.stringify(us);cm();alert(t('done'))})&&0})}
-function logout(){localStorage.removeItem('hd_sess');U=D=null;auth()}
+function chPass(){form(t('chp'),[{n:'n',l:t('newp'),t:'password',r:1}],v=>{if(v.n.length<8)return t('inv');return sb.auth.updateUser({password:v.n}).then(({error})=>{if(error)return $('.err').textContent=error.message;cm();alert(t('done'))})&&0})}
+async function logout(){await sb.auth.signOut();U=D=null;auth('login')}
 /* ---------- shell ---------- */
 const NAV=['dash','inc','exp','cd','sd','mr','ar','hist','notif','set'],ICN={dash:'⌂',inc:'+',exp:'−',cd:'↓',more:'≡'};
 function go(p){if(!U)return auth();if(p){page=p;ui={};$('#dr')&&0;window.scrollTo(0,0)}document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
 let nn=notes().length-(D.notif?1:0);
 $('#app').innerHTML=`<header><h1>Hisab DZ · ${t(page)}</h1><button class=ib onclick="go('notif')">!${nn>0?`<span class=bdg>${nn}</span>`:''}</button><button class=ib onclick="go('set')">⚙</button></header><main>${P[page]()}</main><nav>${['dash','inc','exp','cd'].map(k=>`<button class="${page==k?'on':''}" onclick="go('${k}')"><span>${ICN[k]}</span>${t(k)}</button>`).join('')}<button onclick="menu()"><span>≡</span>${t('more')}</button></nav>`}
 function menu(){$('#m').innerHTML=`<div class=mb style="justify-content:${lang=='ar'?'flex-start':'flex-end'}" onclick="if(event.target==this)cm()"><div class=dr>${NAV.map(k=>`<button onclick="cm();go('${k}')">${t(k)}</button>`).join('')}</div></div>`}
-/* ---------- auth ---------- */
-function auth(mode){mode=mode||'login';document.documentElement.dir=lang=='ar'?'rtl':'ltr';
-let fl={login:['email','pass'],reg:['name','email','phone','pass'],rec:['email','code','newp']}[mode],ty={email:'email',phone:'tel',pass:'password',newp:'password'};
-$('#app').innerHTML=`<div class=au><form class=box onsubmit="return false"><h1>Hisab DZ</h1><p>${t('tag')}</p><div class=tabs><button type=button class="${mode=='login'?'on':''}" onclick="auth('login')">${t('login')}</button><button type=button class="${mode=='reg'?'on':''}" onclick="auth('reg')">${t('reg')}</button></div>
-${fl.map(f=>`<label>${t(f)}<input name=${f} type="${ty[f]||'text'}" required ${f=='pass'?'minlength=8 autocomplete=current-password':''}></label>`).join('')}<div class=err></div><button class="b1" style="width:100%" id=go>${t(mode=='login'?'login':mode=='reg'?'reg':'save')}</button>
-${mode!='rec'?`<p style="margin:12px 0 0"><a href="#" onclick="auth('rec');return false" style="color:var(--p)">${t('rec')}</a> · <a href="#" onclick="setLang('${lang=='ar'?'fr':'ar'}');return false" style="color:var(--p)">${lang=='ar'?'Français':'العربية'}</a></p>`:''}</form></div>`;
-$('#go').onclick=async()=>{let fm=$('.au form');if(!fm.reportValidity())return;let v=Object.fromEntries(new FormData(fm)),us=users(),er=$('.err'),em=(v.email||'').trim().toLowerCase();
-try{if(mode=='reg'){if(us[em])return er.textContent=t('exists');if(v.pass.length<8||v.phone.replace(/\D/g,'').length<9)return er.textContent=t('inv');let salt=rnd(16),rc=rnd(8),o={id:uid(),name:v.name.trim(),email:em,phone:v.phone,salt,hash:await H(v.pass,salt),rhash:await H(rc,salt)};us[em]=o;localStorage.hd_users=JSON.stringify(us);localStorage.hd_sess=o.id;alert(t('keep')+'\n\n'+rc);load(o)}
-else if(mode=='login'){let o=us[em];if(!o||await H(v.pass,o.salt)!=o.hash)return er.textContent=t('wrong');localStorage.hd_sess=o.id;load(o)}
-else{let o=us[em];if(!o||v.newp.length<8||await H(v.code.trim().toUpperCase(),o.salt)!=o.rhash)return er.textContent=t('wrong');o.hash=await H(v.newp,o.salt);localStorage.hd_users=JSON.stringify(us);auth('login')}}catch(x){er.textContent=t('inv')}}}
-(()=>{let id=localStorage.hd_sess,o=Object.values(users()).find(x=>x.id==id);o?load(o):auth()})();
+/* ---------- Supabase authentication ---------- */
+function auth(mode){
+  mode=mode||'login';
+  document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+  const fields={login:['email','pass'],reg:['name','email','phone','pass'],rec:['email'],newp:['newp']}[mode]||['email','pass'];
+  const ty={email:'email',phone:'tel',pass:'password',newp:'password'};
+  const heading=mode=='newp'?t('newp'):mode=='rec'?t('rec'):t(mode=='login'?'login':'reg');
+  $('#app').innerHTML=`<div class=au><form class=box onsubmit="return false"><h1>Hisab DZ</h1><p>${t('tag')}</p>
+    ${mode=='login'||mode=='reg'?`<div class=tabs><button type=button class="${mode=='login'?'on':''}" onclick="auth('login')">${t('login')}</button><button type=button class="${mode=='reg'?'on':''}" onclick="auth('reg')">${t('reg')}</button></div>`:''}
+    <h2>${heading}</h2>
+    ${fields.map(f=>`<label>${t(f)}<input name=${f} type="${ty[f]||'text'}" required ${f=='pass'||f=='newp'?'minlength=8 autocomplete=new-password':''}></label>`).join('')}
+    <div class=err></div><button class="b1" style="width:100%" id=go>${mode=='login'?t('login'):mode=='reg'?t('reg'):t('save')}</button>
+    ${mode=='login'?`<p style="margin:12px 0 0"><a href="#" onclick="auth('rec');return false" style="color:var(--p)">${t('rec')}</a> · <a href="#" onclick="setLang('${lang=='ar'?'fr':'ar'}');return false" style="color:var(--p)">${lang=='ar'?'Français':'العربية'}</a></p>`:''}
+    ${mode=='rec'||mode=='newp'?`<p style="margin:12px 0 0"><a href="#" onclick="auth('login');return false" style="color:var(--p)">${t('login')}</a></p>`:''}
+  </form></div>`;
+  $('#go').onclick=async()=>{
+    const fm=$('.au form');if(!fm.reportValidity())return;
+    const v=Object.fromEntries(new FormData(fm)),er=$('.err');
+    const em=(v.email||'').trim().toLowerCase();
+    try{
+      if(mode=='reg'){
+        if(v.pass.length<8||v.phone.replace(/\D/g,'').length<9)return er.textContent=t('inv');
+        const {data,error}=await sb.auth.signUp({
+          email:em,password:v.pass,
+          options:{data:{full_name:v.name.trim(),phone:v.phone},emailRedirectTo:location.origin+location.pathname}
+        });
+        if(error)return er.textContent=error.message;
+        if(data.session){await loadSession(data.session)}
+        else{er.textContent=lang=='ar'?'تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم سجّل الدخول.':'Compte créé. Confirmez votre e-mail puis connectez-vous.'}
+      }else if(mode=='login'){
+        const {data,error}=await sb.auth.signInWithPassword({email:em,password:v.pass});
+        if(error)return er.textContent=error.message;
+        await loadSession(data.session);
+      }else if(mode=='rec'){
+        const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+        if(error)return er.textContent=error.message;
+        er.textContent=lang=='ar'?'أرسلنا رابط تغيير كلمة السر إلى بريدك الإلكتروني.':'Lien de réinitialisation envoyé par e-mail.';
+      }else if(mode=='newp'){
+        const {error}=await sb.auth.updateUser({password:v.newp});
+        if(error)return er.textContent=error.message;
+        const {data}=await sb.auth.getSession();
+        if(data.session)await loadSession(data.session);else auth('login');
+      }
+    }catch(e){er.textContent=e.message||t('inv')}
+  };
+}
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY')auth('newp');
+});
+(async()=>{
+  const {data,error}=await sb.auth.getSession();
+  if(error){console.error(error);auth('login');return}
+  if(data.session)await loadSession(data.session);else auth('login');
+})(); 
 </script>
 <script>
 if ("serviceWorker" in navigator) {
