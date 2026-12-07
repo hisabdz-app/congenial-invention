@@ -117,9 +117,30 @@ const cl=c=>L[c]?t(c):esc(c);
 async function H(p,s){let k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);let b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
 const emptyData=()=>({tx:[],debts:[],open:0,cats:[],notif:true});
+function trialExpiredScreen(){
+  U=null;D=null;
+  document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+  $('#app').innerHTML=`<div class="au"><div class="box" style="text-align:center"><h1>Hisab DZ</h1><h2>${lang=='ar'?'انتهت الفترة التجريبية':'Période d’essai terminée'}</h2><p>${lang=='ar'?'انتهت تجربتك المجانية لمدة 3 أيام. إذا أعجبك التطبيق، تواصل مع صاحب Hisab DZ لشراء رخصة استعمال دائمة. بياناتك محفوظة ولن تُحذف.':'Votre essai gratuit de 3 jours est terminé. Contactez le propriétaire de Hisab DZ pour acheter une licence permanente. Vos données sont conservées.'}</p><button class="b1" onclick="logout()">${lang=='ar'?'تسجيل الخروج':'Déconnexion'}</button></div></div>`;
+}
+async function checkLicense(userId){
+  const {data,error}=await sb.from('merchant_licenses').select('trial_started_at,paid').eq('user_id',userId).maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('LICENSE_NOT_INITIALIZED');
+  if(data.paid===true)return true;
+  const started=Date.parse(data.trial_started_at);
+  if(!Number.isFinite(started))throw new Error('INVALID_TRIAL_DATE');
+  return Date.now() < started + 72*60*60*1000;
+}
 async function loadSession(session){
   const user=session.user,uid=user.id;
   const meta=user.user_metadata||{};
+  let allowed=false;
+  try{allowed=await checkLicense(uid)}catch(e){
+    console.error('Hisab DZ license check:',e);
+    alert(lang=='ar'?'تعذر التحقق من صلاحية الحساب. تأكدي من إعداد جدول الرخص في Supabase.':'Impossible de vérifier la licence. Vérifiez la configuration Supabase.');
+    return;
+  }
+  if(!allowed){trialExpiredScreen();return;}
   const result=await sb.from('merchant_data').select('id,data').eq('user_id',uid).limit(1);
   if(result.error){alert(lang=='ar'?'تعذر تحميل بياناتك من السحابة: '+result.error.message:'Impossible de charger vos données: '+result.error.message);return auth('login')}
   let data=result.data&&result.data.length?result.data[0].data:null;
